@@ -16,16 +16,23 @@ func Fetch(ctx context.Context, url string) (RawPage, error) {
 	if err != nil {
 		return RawPage{}, fmt.Errorf("step NewRequestWithContext: %w", err)
 	}
+	request.Header.Set("User-Agent", "MiniSearchBot/1.0")
 	response, err := http.DefaultClient.Do(request)
 	if err != nil {
 		return RawPage{}, fmt.Errorf("step DefaultClient Do() method: %w", err)
 	}
+	defer response.Body.Close()
+
+	const maxSize = 2 << 20
 	fetchedAt := time.Now()
-	body, err := io.ReadAll(response.Body)
+	limited := io.LimitReader(response.Body, maxSize+1)
+	body, err := io.ReadAll(limited)
 	if err != nil {
 		return RawPage{}, fmt.Errorf("step read response body: %w", err)
 	}
-	defer response.Body.Close()
+	if len(body) > maxSize {
+		return RawPage{}, fmt.Errorf("page %s exceeds %d bytes", url, maxSize)
+	}
 	bodyString := string(body)
 	status := response.StatusCode
 
