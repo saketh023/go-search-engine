@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"mime"
 	"net/http"
 	"time"
 )
@@ -26,6 +27,16 @@ func Fetch(ctx context.Context, url string) (RawPage, error) {
 	const maxSize = 2 << 20
 	fetchedAt := time.Now()
 	limited := io.LimitReader(response.Body, maxSize+1)
+
+	contentType := response.Header.Get("Content-Type")
+	mediaType, _, err := mime.ParseMediaType(contentType)
+	if err != nil {
+		return RawPage{}, fmt.Errorf("page %s: parse Content-Type %q: %w", url, contentType, err)
+	}
+	if mediaType != "text/html" {
+		return RawPage{}, fmt.Errorf("page %s content is not html", url)
+	}
+
 	body, err := io.ReadAll(limited)
 	if err != nil {
 		return RawPage{}, fmt.Errorf("step read response body: %w", err)

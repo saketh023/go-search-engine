@@ -47,6 +47,36 @@ func TestFetchSizeLimit(t *testing.T) {
 	}
 }
 
+func TestFetchContentType(t *testing.T) {
+	tests := []struct {
+		name        string
+		contentType string
+		wantErr     bool
+	}{
+		{name: "html", contentType: "text/html", wantErr: false},
+		{name: "html with charset", contentType: "text/html; charset=utf-8", wantErr: false},
+		{name: "plain text", contentType: "text/plain", wantErr: true},
+		{name: "image", contentType: "image/png", wantErr: true},
+		{name: "malformed", contentType: ";", wantErr: true},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", tc.contentType)
+				fmt.Fprint(w, "hello")
+			}))
+			defer server.Close()
+
+			_, err := Fetch(context.Background(), server.URL)
+
+			if gotErr := err != nil; gotErr != tc.wantErr {
+				t.Errorf("Content-Type %q: error = %v, wantErr %v", tc.contentType, err, tc.wantErr)
+			}
+		})
+	}
+}
+
 func TestFetch(t *testing.T) {
 	body := "<html><body>hello</body></html>"
 
