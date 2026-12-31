@@ -99,7 +99,7 @@ Each `internal/` package depends only on packages above it in the list, so you c
 - [x] Define `type RawPage struct { URL string; Status int; FetchedAt time.Time; HTML string }`
 - [x] Write `Fetch(ctx, url)` with a 15 s timeout, a User-Agent, a 2 MB body cap, and a check that Content-Type is `text/html`
 - [x] Write `ExtractLinks(base *url.URL, html string) []string` with `golang.org/x/net/html`, resolving each `href` against the page URL
-- [ ] Write `Normalize(u)`: lowercase scheme and host, drop the fragment and default port, remove a trailing `index.html` if your corpus uses it
+- [x] Write `Normalize(u)`: lowercase scheme and host, drop the fragment and default port, remove a trailing `index.html` if your corpus uses it
 - [ ] Restrict to allowed hosts and to paths ending in `.html` or `/`
 - [ ] Fetch and parse `robots.txt` once per host. Use a small library such as `github.com/temoto/robotstxt`, or write a parser for just `User-agent` and `Disallow`
 - [ ] Rate limit with a `time.Ticker`, one request per second for live sites, faster for localhost
