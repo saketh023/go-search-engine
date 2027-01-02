@@ -101,7 +101,7 @@ Each `internal/` package depends only on packages above it in the list, so you c
 - [x] Write `ExtractLinks(base *url.URL, html string) []string` with `golang.org/x/net/html`, resolving each `href` against the page URL
 - [x] Write `Normalize(u)`: lowercase scheme and host, drop the fragment and default port, remove a trailing `index.html` if your corpus uses it
 - [x] Restrict to allowed hosts and to paths ending in `.html` or `/`
-- [ ] Fetch and parse `robots.txt` once per host. Use a small library such as `github.com/temoto/robotstxt`, or write a parser for just `User-agent` and `Disallow`
+- [x] Fetch and parse `robots.txt` once per host. Use a small library such as `github.com/temoto/robotstxt`, or write a parser for just `User-agent` and `Disallow`
 - [ ] Rate limit with a `time.Ticker`, one request per second for live sites, faster for localhost
 - [ ] Frontier as a FIFO slice plus a seen set; stop at `--max-pages` (default 2,000) and `--max-depth`
 - [ ] Dedup by SHA-256 of the HTML body
